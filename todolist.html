@@ -1,0 +1,506 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My To-Do Notebook</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px;
+    background: #dcecff;
+    font-family: 'Trebuchet MS', sans-serif;
+    color: #294c70;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 38px;
+    font-weight: 900;
+    margin-bottom: 5px;
+}
+
+header p {
+    font-size: 21px;
+    font-weight: 600;
+    margin-top: 5px;
+    color: #527394;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #9bbbd855;
+}
+
+h2 {
+    text-align: center;
+}
+
+.pages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.page {
+    padding: 20px 5px;
+    border: 2px solid #c5dced;
+    border-radius: 12px;
+    background: #f3f8ff;
+    color: #385c7e;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.page:hover, .page.active {
+    background: #c8e3ff;
+    border-color: #659ed3;
+}
+
+#notebook {
+    min-height: 300px;
+    padding: 20px;
+    border: 2px solid #c5dced;
+    border-radius: 12px;
+    margin-top: 20px;
+    background-color: #fff;
+}
+
+#notebook.lined {
+    background-image: repeating-linear-gradient(
+        transparent 0px,
+        transparent 35px,
+        #c9dff3 36px
+    );
+}
+
+#notebook.dotted {
+    background-image: radial-gradient(#a9c9e8 1px, transparent 1px);
+    background-size: 15px 15px;
+}
+
+#notebook.grid {
+    background-image:
+        linear-gradient(#d8e6f4 1px, transparent 1px),
+        linear-gradient(90deg, #d8e6f4 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+#notebook.plain {
+    background: #fff;
+}
+
+#notebook.floral {
+    background-color: #fff9fb;
+    background-image: radial-gradient(#f4cbd9 2px, transparent 3px);
+    background-size: 25px 25px;
+}
+
+#notebook.cloud {
+    background-color: #eaf6ff;
+    background-image:
+        radial-gradient(ellipse, white 40%, transparent 42%);
+    background-size: 75px 55px;
+}
+
+#taskInput {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #aac9e7;
+    border-radius: 9px;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+button {
+    padding: 11px 16px;
+    border: none;
+    border-radius: 9px;
+    background: #a9cfee;
+    color: #294c70;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover {
+    background: #8bbbe6;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 4px;
+    border-bottom: 1px solid #c9dff3;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.task span {
+    flex: 1;
+}
+
+.task.completed span {
+    text-decoration: line-through;
+    opacity: .5;
+}
+
+.task input {
+    width: 18px;
+    height: 18px;
+    accent-color: #78aee0;
+}
+
+.task button {
+    padding: 6px 9px;
+    margin: 0;
+}
+
+.actions {
+    text-align: center;
+    margin-top: 20px;
+}
+
+#savedLists {
+    margin-top: 30px;
+}
+
+.savedItem {
+    background: #edf6ff;
+    padding: 14px;
+    margin: 10px 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.savedItem span {
+    flex: 1;
+}
+
+#message {
+    text-align: center;
+    color: #56816f;
+    min-height: 20px;
+}
+
+@media(max-width: 500px) {
+    header h1 { font-size: 29px; }
+    header p { font-size: 18px; }
+    .pages { grid-template-columns: repeat(2, 1fr); }
+    .container { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>IIT NHI TOH AMITY 💀</h1>
+    <p>19/20 ka hi toh fark hai.</p>
+</header>
+
+<div class="container">
+
+    <h2>🎀 Choose Your Writing Page</h2>
+
+    <div class="pages">
+        <button class="page active" onclick="choosePage('lined',this)">
+            📖 Lined Paper
+        </button>
+
+        <button class="page" onclick="choosePage('dotted',this)">
+            ✨ Dotted Paper
+        </button>
+
+        <button class="page" onclick="choosePage('grid',this)">
+            ▦ Grid Paper
+        </button>
+
+        <button class="page" onclick="choosePage('plain',this)">
+            🤍 Plain Paper
+        </button>
+
+        <button class="page" onclick="choosePage('floral',this)">
+            🌷 Floral Paper
+        </button>
+
+        <button class="page" onclick="choosePage('cloud',this)">
+            ☁️ Cloud Paper
+        </button>
+    </div>
+
+    <h2>My To-Do List ♡</h2>
+
+    <div id="notebook" class="lined">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Write your task here..."
+            onkeydown="if(event.key==='Enter') addTask()"
+        >
+
+        <button onclick="addTask()">+ Add Task</button>
+
+        <div id="tasks"></div>
+
+    </div>
+
+    <div class="actions">
+
+        <button onclick="saveList()">
+            💾 Save List
+        </button>
+
+        <button onclick="newList()">
+            + New List
+        </button>
+
+    </div>
+
+    <p id="message"></p>
+
+    <div id="savedLists">
+
+        <h2>📚 My Past To-Do Lists</h2>
+
+        <div id="history"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+let tasks = [];
+let currentPage = "lined";
+
+function getSaved(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function choosePage(type, button) {
+
+    currentPage = type;
+
+    document.getElementById("notebook").className = type;
+
+    document.querySelectorAll(".page").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+}
+
+function addTask() {
+
+    let input = document.getElementById("taskInput");
+    let text = input.value.trim();
+
+    if (text === "") {
+        alert("Please write a task first!");
+        return;
+    }
+
+    tasks.push({
+        text: text,
+        completed: false
+    });
+
+    input.value = "";
+
+    renderTasks();
+    autoSave();
+
+}
+
+function renderTasks() {
+
+    let area = document.getElementById("tasks");
+
+    area.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+
+        let div = document.createElement("div");
+
+        div.className = "task" +
+            (task.completed ? " completed" : "");
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.onchange = function() {
+            tasks[index].completed = checkbox.checked;
+            renderTasks();
+            autoSave();
+        };
+
+        let text = document.createElement("span");
+        text.textContent = task.text;
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "🗑";
+        deleteBtn.onclick = function() {
+            tasks.splice(index, 1);
+            renderTasks();
+            autoSave();
+        };
+
+        div.append(checkbox, text, deleteBtn);
+
+        area.appendChild(div);
+
+    });
+
+}
+
+function autoSave() {
+    localStorage.setItem("currentTasks", JSON.stringify(tasks));
+}
+
+function saveList() {
+
+    if (tasks.length === 0) {
+        alert("Write some tasks before saving!");
+        return;
+    }
+
+    let history = getSaved("pastLists");
+
+    let savedList = {
+        id: Date.now(),
+        date: new Date().toLocaleString(),
+        tasks: tasks.map(task => ({...task}))
+    };
+
+    history.unshift(savedList);
+
+    try {
+        localStorage.setItem("pastLists", JSON.stringify(history));
+        document.getElementById("message").textContent =
+            "Your list has been saved! ♡";
+
+        showHistory();
+    } catch {
+        alert("Could not save. Your browser storage may be full.");
+    }
+
+}
+
+function newList() {
+
+    if (tasks.length > 0 &&
+        !confirm("Start a new list? Save this list first if you want to keep a copy in Past Lists.")) {
+        return;
+    }
+
+    tasks = [];
+
+    renderTasks();
+    autoSave();
+
+    document.getElementById("message").textContent =
+        "A fresh new page! ✨";
+
+}
+
+function showHistory() {
+
+    let history = getSaved("pastLists");
+
+    let area = document.getElementById("history");
+
+    area.innerHTML = "";
+
+    if (history.length === 0) {
+        area.textContent = "No saved lists yet. Your saved lists will appear here! ♡";
+        return;
+    }
+
+    history.forEach(list => {
+
+        let div = document.createElement("div");
+        div.className = "savedItem";
+
+        let title = document.createElement("span");
+        title.textContent =
+            "📒 List saved on " + list.date;
+
+        let openBtn = document.createElement("button");
+        openBtn.textContent = "View";
+        openBtn.onclick = function() {
+
+            if (!confirm("Open this saved list? Your current list will be replaced.")) {
+                return;
+            }
+
+            tasks = list.tasks.map(task => ({...task}));
+
+            renderTasks();
+            autoSave();
+
+            window.scrollTo({top: 0, behavior: "smooth"});
+
+        };
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.onclick = function() {
+
+            if (!confirm("Delete this saved list permanently?")) return;
+
+            let updated = getSaved("pastLists")
+                .filter(item => item.id !== list.id);
+
+            localStorage.setItem("pastLists", JSON.stringify(updated));
+
+            showHistory();
+
+        };
+
+        div.append(title, openBtn, deleteBtn);
+
+        area.appendChild(div);
+
+    });
+
+}
+
+// Restore current unfinished list on page load.
+
+tasks = getSaved("currentTasks");
+
+renderTasks();
+showHistory();
+
+</script>
+
+</body>
+</html>

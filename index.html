@@ -1,0 +1,86 @@
+<html> 
+<head>
+<title> JEE 2028 </title>
+</head>
+<Body bgcolor = "black" text= "white"> 
+<center>
+<br>
+<H1 style="font-size: 100px; font-family: georgia;"> JEE 2028 </font> </H1>
+<p style="font-size: 20px; font-family: georgia; color:skyblue; margin-top: -52px; margin-bottom: 0;"> physics . chemistry . math </p>
+<p id="countdown" style="font-size: 96px; color: #888888; letter-spacing: 3px; margin-top: 70px;">loading...</p>
+
+  <script>
+    const targetDate = new Date("January 22, 2028 09:00:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("countdown").innerHTML =
+        days + "d : " + hours + "h : " + mins + "m : " + secs + "s";
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</center>
+<style>
+  .blocks {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 70px;
+    max-width: 1260px;
+    margin: 0 auto;
+  }
+  .block {
+    width: 340px;
+    height: 195px;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: bold;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 15px;
+    box-sizing: border-box;
+  }
+</style>
+
+<div class="blocks">
+<a href = "pomodoro.html"
+style="text-decoration: none;">
+   <div class="block">Pomodoro Timer </div>
+</a>
+<a href = "todolist.html"
+style="text-decoration: none;">
+  <div class="block">To Do List</div>
+</a>
+<a href ="stopwatch.html"
+style="text-decoration: none;">
+  <div class="block">Stopwatch </div>
+</a>
+<a href ="chapterweightage.html"
+style="text-decoration: none;">
+  <div class="block">Chapters Weightage </div>
+</a>
+<a href ="rankpredictor.html"
+style="text-decoration: none;">
+ <div class="block">JEE Rank Predictor</div>
+</a>
+<a href ="studytracker.html"
+style="text-decoration: none;">
+ <div class="block">Study Tracker</div>
+</a>
+</div>
+</body>
+</html>

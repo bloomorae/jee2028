@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Setup Pomodoro - JEE 2028</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: radial-gradient(circle at top, #434750 0% #2c2f36 100%) ;
+      color: #2b2d42;
+      font-family: Georgia, serif;
+      text-align: center;
+      margin: 0;
+      padding: 32px 20px 50px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 26px;
+    }
+    h1 {
+      font-size: 64px;
+      margin: 0 0 12px 0;
+      color: #1f2235;
+    }
+    .subtitle {
+      color: #5c607a;
+      font-size: 15px;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #4a4e69;
+      margin: 24px 0 12px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .timer-btn {
+      background: #ffffff;
+      color: #2b2d42;
+      border: 2px solid #d8dce8;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 13px 24px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .timer-btn:hover {
+      border-color: #7b8cde;
+    }
+    .timer-btn.active {
+      background: #2b2d42;
+      color: #ffffff;
+      border-color: #2b2d42;
+    }
+    .custom-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 14px;
+    }
+    .custom-box input {
+      width: 75px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #bfc6db;
+      font-family: Georgia, serif;
+      font-size: 16px;
+      text-align: center;
+      margin: 0 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .bg-card {
+      border-radius: 18px;
+      height: 125px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .bg-card:hover {
+      transform: translateY(-2px);
+    }
+    .bg-card.active {
+      border-color: #2b2d42;
+      box-shadow: 0 6px 16px rgba(43, 45, 66, 0.25);
+    }
+    .bg-card span {
+      background: rgba(255, 255, 255, 0.88);
+      color: #1f2235;
+      padding: 3px 10px;
+      border-radius: 10px;
+    }
+    .start-btn {
+      margin-top: 32px;
+      background: #2b2d42;
+      color: #ffffff;
+      border: none;
+      font-family: Georgia, serif;
+      font-size: 21px;
+      font-weight: bold;
+      padding: 16px 42px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(43, 45, 66, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .start-btn:hover {
+      background: #3f4363;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>POMODORO</h1>
+    <div class="subtitle">Pick your study block & aesthetic, then launch your focus room</div>
+
+    <!-- 1. Choose Timer -->
+    <div class="section-title">1. Choose Your Timer</div>
+    <div class="pill-row" id="timer-row">
+      <button class="timer-btn active" onclick="selectTimer(25, 5, this)">25 / 5</button>
+      <button class="timer-btn" onclick="selectTimer(50, 10, this)">50 / 10</button>
+      <button class="timer-btn" onclick="selectTimer(90, 15, this)">90 / 15</button>
+      <button class="timer-btn" onclick="toggleCustom(this)">Custom</button>
+    </div>
+
+    <div class="custom-box" id="custom-box">
+      Focus: <input type="number" id="custom-focus" value="40" min="1" max="180"> min
+      &nbsp;&nbsp;
+      Break: <input type="number" id="custom-break" value="10" min="1" max="60"> min
+    </div>
+
+    <!-- 2. Pastel Colors -->
+    <div class="section-title">2.Colors</div>
+    <div class="grid" id="pastel-grid">
+      <div class="bg-card active" style="background: linear-gradient(135deg, #d8e2dc, #ece4db);" onclick="selectBg('color', 'linear-gradient(135deg, #d8e2dc, #ece4db)', this)">
+        <span>Sage Mist</span>
+      </div>
+      <div class="bg-card" style="background: linear-gradient(135deg, #ffe5ec, #ffc2d1);" onclick="selectBg('color', 'linear-gradient(135deg, #ffe5ec, #ffc2d1)', this)">
+        <span>Dusty Rose</span>
+      </div>
+      <div class="bg-card" style="background: linear-gradient(135deg, #e2d1f9, #d0e1f9);" onclick="selectBg('color', 'linear-gradient(135deg, #e2d1f9, #d0e1f9)', this)">
+        <span>Soft Lavender</span>
+      </div>
+      <div class="bg-card" style="background: linear-gradient(135deg, #fdf6e3, #faedcd);" onclick="selectBg('color', 'linear-gradient(135deg, #fdf6e3, #faedcd)', this)">
+        <span>Warm Cream</span>
+      </div>
+      <div class="bg-card" style="background: linear-gradient(135deg, #d4e4f7, #e8f1f5);" onclick="selectBg('color', 'linear-gradient(135deg, #d4e4f7, #e8f1f5)', this)">
+        <span>Sky Breeze</span>
+      </div>
+      <div class="bg-card" style="background: linear-gradient(135deg, #ffdab9, #fbc4ab);" onclick="selectBg('color', 'linear-gradient(135deg, #ffdab9, #fbc4ab)', this)">
+        <span>Peach Glow</span>
+      </div>
+    </div>
+
+    <!-- 3. Your Saved Scenery Photos -->
+    <div class="section-title">3. Scenery Backgrounds</div>
+    <div class="grid" id="image-grid">
+      <div class="bg-card" style="background-image: url('library.jpg');" onclick="selectBg('image', 'library.jpg', this)">
+        <span>Library</span>
+      </div>
+      <div class="bg-card" style="background-image: url('cloud.jpg');" onclick="selectBg('image', 'cloud.jpg', this)">
+        <span>Cloud</span>
+      </div>
+      <div class="bg-card" style="background-image: url('rain.jpg');" onclick="selectBg('image', 'rain.jpg', this)">
+        <span>Rain</span>
+      </div>
+      <div class="bg-card" style="background-image: url('red.jpg');" onclick="selectBg('image', 'red.jpg', this)">
+        <span>Red</span>
+      </div>
+      <div class="bg-card" style="background-image: url('heart.jpg');" onclick="selectBg('image', 'heart.jpg', this)">
+        <span>Heart</span>
+      </div>
+      <div class="bg-card" style="background-image: url('study.jpg');" onclick="selectBg('image', 'study.jpg', this)">
+        <span>Study</span>
+      </div>
+      <div class="bg-card" style="background-image: url('cafe.jpg');" onclick="selectBg('image', 'cafe.jpg', this)">
+        <span>Cafe</span>
+      </div>
+    </div>
+
+<!-- 4. Study Tune -->
+    <div class="section-title">4. Study Tune</div>
+    <div class="pill-row" id="tune-row">
+      <button class="timer-btn tune-btn active" onclick="playTune('none', this)">Silent</button>
+      <button class="timer-btn tune-btn" onclick="playTune('rain', this)">Soft Rain</button>
+      <button class="timer-btn tune-btn" onclick="playTune('brown', this)">Deep Focus Hum</button>
+      <button class="timer-btn tune-btn" onclick="playTune('pad', this)">Warm Lo-Fi Pad</button>
+    </div>
+
+    <div id="mini-tune-bar" style="display: none; margin-top: 14px; gap: 12px; align-items: center; justify-content: center; font-size: 14px; color: #cfd4e0;">
+      <button type="button" id="tune-toggle-btn" onclick="togglePlayPause()" style="background: #16181d; color: #ffffff; border: 1px solid #3c4250; padding: 6px 14px; border-radius: 10px; cursor: pointer; font-family: Georgia, serif;">Pause</button>
+      <span>Volume</span>
+      <input type="range" min="0" max="1" step="0.05" value="0.35" oninput="setVol(this.value)" style="width: 110px; cursor: pointer;">
+    </div>
+
+    <button class="start-btn" onclick="launchSession()">Start Focus Session →</button>
+  </div>
+
+  <script>
+    let chosenFocus = 25;
+    let chosenBreak = 5;
+    let isCustom = false;
+    let bgType = 'color';
+    let bgValue = 'linear-gradient(135deg, #d8e2dc, #ece4db)';
+
+    function selectTimer(focus, brk, btn) {
+      isCustom = false;
+      chosenFocus = focus;
+      chosenBreak = brk;
+      document.getElementById('custom-box').style.display = 'none';
+      document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleCustom(btn) {
+      isCustom = true;
+      document.querySelectorAll('.timer-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('custom-box').style.display = 'block';
+    }
+
+    function selectBg(type, value, card) {
+      bgType = type;
+      bgValue = value;
+      document.querySelectorAll('.bg-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+    }
+
+let audioCtx = null;
+    let masterGain = null;
+    let activeSources = [];
+    let isPaused = false;
+
+    function stopCurrentTune() {
+      activeSources.forEach(node => {
+        try { node.stop(); } catch (e) {}
+      });
+      activeSources = [];
+    }
+
+    function playTune(type, btn) {
+      document.querySelectorAll('.tune-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      stopCurrentTune();
+      isPaused = false;
+      const bar = document.getElementById('mini-tune-bar');
+      const toggleBtn = document.getElementById('tune-toggle-btn');
+      if (toggleBtn) toggleBtn.textContent = 'Pause';
+
+      if (type === 'none') {
+        bar.style.display = 'none';
+        return;
+      }
+
+      bar.style.display = 'flex';
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.35;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (type === 'rain' || type === 'brown') {
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = data[i];
+          data[i] *= (type === 'rain' ? 1.8 : 3.2);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        noise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = type === 'rain' ? 'bandpass' : 'lowpass';
+        filter.frequency.value = type === 'rain' ? 900 : 280;
+
+        noise.connect(filter);
+        filter.connect(masterGain);
+        noise.start();
+        activeSources.push(noise);
+      } else if (type === 'pad') {
+        [174.61, 220.00, 261.63, 329.63].forEach(freq => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          oscGain.gain.value = 0.12;
+          osc.connect(oscGain);
+          oscGain.connect(masterGain);
+          osc.start();
+          activeSources.push(osc);
+        });
+      }
+    }
+
+    function togglePlayPause() {
+      if (!audioCtx) return;
+      const btn = document.getElementById('tune-toggle-btn');
+      if (!isPaused) {
+        audioCtx.suspend();
+        isPaused = true;
+        btn.textContent = 'Resume';
+      } else {
+        audioCtx.resume();
+        isPaused = false;
+        btn.textContent = 'Pause';
+      }
+    }
+
+    function setVol(val) {
+      if (masterGain) masterGain.gain.value = val;
+    }
+
+
+
+    function launchSession() {
+      if (isCustom) {
+        chosenFocus = parseInt(document.getElementById('custom-focus').value) || 25;
+        chosenBreak = parseInt(document.getElementById('custom-break').value) || 5;
+      }
+
+      const settings = {
+        focus: chosenFocus,
+        brk: chosenBreak,
+        bgType: bgType,
+        bgValue: bgValue
+      };
+
+      localStorage.setItem('jeeActiveSession', JSON.stringify(settings));
+      window.location.href = 'session.html';
+    }
+  </script>
+
+</body>
+</html>

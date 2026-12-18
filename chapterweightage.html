@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chapters Weightage - JEE 2028</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 44px 18px 80px;
+      min-height: 100vh;
+      font-family: Georgia, serif;
+      color: #ffffff;
+      background: url('cloud.jpg') center center / cover no-repeat fixed;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 92px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 92px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Big Subject Blocks with clear spacing */
+    .subject-card {
+      margin-bottom: 48px;
+    }
+
+    .subject-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .subject-header {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111318;
+      border: none;
+      border-radius: 20px;
+      padding: 38px 34px;
+      font-family: Georgia, serif;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease;
+    }
+
+    .subject-header:hover {
+      transform: translateY(-2px);
+    }
+
+    .subject-title {
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .arrow {
+      font-size: 20px;
+      font-weight: bold;
+      transition: transform 0.25s ease;
+    }
+
+    .subject-header.open .arrow,
+    .sub-header.open .arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Roll-Down Container */
+    .roll-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.38s ease;
+    }
+
+    .roll-inner {
+      padding-top: 14px;
+    }
+
+    /* Chemistry Sub-Blocks */
+    .sub-card {
+      margin-bottom: 14px;
+      padding-left: 14px;
+    }
+
+    .sub-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-header {
+      width: 100%;
+      background: rgba(18, 21, 28, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 16px 22px;
+      font-family: Georgia, serif;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .sub-title {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* Syllabus Table Rows */
+    .unit-list {
+      background: rgba(12, 14, 20, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .unit-row {
+      display: grid;
+      grid-template-columns: 32px 1fr 78px 74px 96px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 15px;
+    }
+
+    .unit-row:last-child {
+      border-bottom: none;
+    }
+
+    .unit-row.done .unit-name {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .unit-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+      accent-color: #60a5fa;
+    }
+
+    .unit-num {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-right: 6px;
+    }
+
+    .badge-wt {
+      font-weight: bold;
+      text-align: right;
+      color: #fde68a;
+    }
+
+    .badge-qs {
+      font-size: 13px;
+      text-align: right;
+      color: #d1d5db;
+    }
+
+    .priority {
+      font-size: 11px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+
+    .p-very-high {
+      background: rgba(248, 113, 113, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    .p-high {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .p-med {
+      background: rgba(96, 165, 250, 0.2);
+      color: #bfdbfe;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+
+    .p-low {
+      background: rgba(156, 163, 175, 0.2);
+      color: #e5e7eb;
+      border: 1px solid rgba(156, 163, 175, 0.35);
+    }
+
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 36px;
+      }
+      .unit-row {
+        grid-template-columns: 28px 1fr 64px;
+      }
+      .badge-qs, .priority {
+        display: none;
+      }
+      .subject-title {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Chapters Weightage</h1>
+    </div>
+
+    <!-- PHYSICS -->
+    <div class="subject-card">
+      <button class="subject-header" onclick="togglePanel('panel-physics', this)">
+        <span class="subject-title">Physics</span>
+        <span class="arrow">▾</span>
+      </button>
+      <div class="roll-panel" id="panel-physics">
+        <div class="roll-inner">
+          <div class="unit-list" id="list-physics"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHEMISTRY (WITH 3 SUB-BLOCKS) -->
+    <div class="subject-card">
+      <button class="subject-header" onclick="togglePanel('panel-chemistry', this)">
+        <span class="subject-title">Chemistry</span>
+        <span class="arrow">▾</span>
+      </button>
+      <div class="roll-panel" id="panel-chemistry">
+        <div class="roll-inner">
+
+          <!-- Physical Chemistry -->
+          <div class="sub-card">
+            <button class="sub-header" onclick="togglePanel('panel-physical', this, 'panel-chemistry')">
+              <span class="sub-title">Physical Chemistry</span>
+              <span class="arrow">▾</span>
+            </button>
+            <div class="roll-panel" id="panel-physical">
+              <div class="unit-list" id="list-physical"></div>
+            </div>
+          </div>
+
+          <!-- Inorganic Chemistry -->
+          <div class="sub-card">
+            <button class="sub-header" onclick="togglePanel('panel-inorganic', this, 'panel-chemistry')">
+              <span class="sub-title">Inorganic Chemistry</span>
+              <span class="arrow">▾</span>
+            </button>
+            <div class="roll-panel" id="panel-inorganic">
+              <div class="unit-list" id="list-inorganic"></div>
+            </div>
+          </div>
+
+          <!-- Organic Chemistry -->
+          <div class="sub-card">
+            <button class="sub-header" onclick="togglePanel('panel-organic', this, 'panel-chemistry')">
+              <span class="sub-title">Organic Chemistry</span>
+              <span class="arrow">▾</span>
+            </button>
+            <div class="roll-panel" id="panel-organic">
+              <div class="unit-list" id="list-organic"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- MATHEMATICS -->
+    <div class="subject-card">
+      <button class="subject-header" onclick="togglePanel('panel-maths', this)">
+        <span class="subject-title">Mathematics</span>
+        <span class="arrow">▾</span>
+      </button>
+      <div class="roll-panel" id="panel-maths">
+        <div class="roll-inner">
+          <div class="unit-list" id="list-maths"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SYLLABUS = {
+      physics: [
+        { id: 'p1', num: 1, name: 'Units and Measurements', wt: '3.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p2', num: 2, name: 'Kinematics', wt: '4.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p3', num: 3, name: 'Laws of Motion', wt: '4.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p4', num: 4, name: 'Work, Energy and Power', wt: '3.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p5', num: 5, name: 'Rotational Motion', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'p6', num: 6, name: 'Gravitation', wt: '3.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p7', num: 7, name: 'Properties of Solids and Liquids', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'p8', num: 8, name: 'Thermodynamics', wt: '4.5%', qs: '1 Q', prio: 'High' },
+        { id: 'p9', num: 9, name: 'Kinetic Theory of Gases', wt: '3.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p10', num: 10, name: 'Oscillations and Waves', wt: '4.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'p11', num: 11, name: 'Electrostatics (incl. Capacitors)', wt: '7.5%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'p12', num: 12, name: 'Current Electricity', wt: '8.5%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'p13', num: 13, name: 'Magnetic Effects of Current and Magnetism', wt: '6.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'p14', num: 14, name: 'Electromagnetic Induction & Alternating Currents', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'p15', num: 15, name: 'Electromagnetic Waves', wt: '3.0%', qs: '1 Q', prio: 'Low-Med' },
+        { id: 'p16', num: 16, name: 'Optics (Ray + Wave Optics)', wt: '9.5%', qs: '2–3 Qs', prio: 'Very High' },
+        { id: 'p17', num: 17, name: 'Dual Nature of Matter and Radiation', wt: '4.0%', qs: '1 Q', prio: 'High' },
+        { id: 'p18', num: 18, name: 'Atoms and Nuclei', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'p19', num: 19, name: 'Electronic Devices (Semiconductors & Logic Gates)', wt: '4.5%', qs: '1 Q', prio: 'High' },
+        { id: 'p20', num: 20, name: 'Experimental Skills (18 Lab Experiments)', wt: '2.5%', qs: '0–1 Q', prio: 'Low-Med' }
+      ],
+      physical: [
+        { id: 'c1', num: 1, name: 'Some Basic Concepts in Chemistry (Mole Concept)', wt: '4.0%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c2', num: 2, name: 'Atomic Structure', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'c3', num: 3, name: 'Chemical Bonding and Molecular Structure', wt: '7.5%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'c4', num: 4, name: 'Chemical Thermodynamics', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'c5', num: 5, name: 'Solutions', wt: '4.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c6', num: 6, name: 'Equilibrium (Chemical + Ionic)', wt: '5.0%', qs: '1–2 Qs', prio: 'Medium' },
+        { id: 'c7', num: 7, name: 'Redox Reactions and Electrochemistry', wt: '6.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'c8', num: 8, name: 'Chemical Kinetics', wt: '5.0%', qs: '1–2 Qs', prio: 'High' }
+      ],
+      inorganic: [
+        { id: 'c9', num: 9, name: 'Classification of Elements & Periodicity', wt: '4.0%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c10', num: 10, name: 'p-Block Elements (Groups 13–18 General Trends)', wt: '4.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c11', num: 11, name: 'd- and f-Block Elements', wt: '6.5%', qs: '1–2 Qs', prio: 'Very High' },
+        { id: 'c12', num: 12, name: 'Coordination Compounds', wt: '8.5%', qs: '2 Qs', prio: 'Very High' }
+      ],
+      organic: [
+        { id: 'c13', num: 13, name: 'Purification & Characterisation of Organic Compounds', wt: '2.5%', qs: '0–1 Q', prio: 'Low-Med' },
+        { id: 'c14', num: 14, name: 'Some Basic Principles of Organic Chemistry (GOC & Isomerism)', wt: '7.5%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'c15', num: 15, name: 'Hydrocarbons', wt: '5.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'c16', num: 16, name: 'Organic Compounds Containing Halogens', wt: '3.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c17', num: 17, name: 'Organic Compounds Containing Oxygen (Alcohols, Phenols, Ethers, Aldehydes, Ketones, Carboxylic Acids)', wt: '7.5%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'c18', num: 18, name: 'Organic Compounds Containing Nitrogen (Amines & Diazonium)', wt: '4.0%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c19', num: 19, name: 'Biomolecules', wt: '4.0%', qs: '1 Q', prio: 'Medium' },
+        { id: 'c20', num: 20, name: 'Principles Related to Practical Chemistry', wt: '3.0%', qs: '0–1 Q', prio: 'Low-Med' }
+      ],
+      maths: [
+        { id: 'm1', num: 1, name: 'Sets, Relations and Functions', wt: '6.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'm2', num: 2, name: 'Complex Numbers and Quadratic Equations', wt: '6.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'm3', num: 3, name: 'Matrices and Determinants', wt: '8.0%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'm4', num: 4, name: 'Permutations and Combinations', wt: '4.5%', qs: '1 Q', prio: 'Medium' },
+        { id: 'm5', num: 5, name: 'Binomial Theorem and Its Simple Applications', wt: '5.0%', qs: '1–2 Qs', prio: 'Medium' },
+        { id: 'm6', num: 6, name: 'Sequence and Series', wt: '7.5%', qs: '2 Qs', prio: 'Very High' },
+        { id: 'm7', num: 7, name: 'Limit, Continuity and Differentiability (incl. AOD)', wt: '11.0%', qs: '2–3 Qs', prio: 'Very High' },
+        { id: 'm8', num: 8, name: 'Integral Calculus (Indefinite, Definite & Area)', wt: '10.5%', qs: '2–3 Qs', prio: 'Very High' },
+        { id: 'm9', num: 9, name: 'Differential Equations', wt: '5.0%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'm10', num: 10, name: 'Co-ordinate Geometry (Straight Lines, Circles, Conics)', wt: '12.0%', qs: '3 Qs', prio: 'Very High' },
+        { id: 'm11', num: 11, name: 'Three-Dimensional Geometry', wt: '9.5%', qs: '2–3 Qs', prio: 'Very High' },
+        { id: 'm12', num: 12, name: 'Vector Algebra', wt: '6.5%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'm13', num: 13, name: 'Statistics and Probability', wt: '6.0%', qs: '1–2 Qs', prio: 'High' },
+        { id: 'm14', num: 14, name: 'Trigonometry (Identities & Inverse Trig)', wt: '3.5%', qs: '1 Q', prio: 'Low-Med' }
+      ]
+    };
+
+    let completed = JSON.parse(localStorage.getItem('jeeSyllabusDone')) || {};
+
+    function priorityClass(prio) {
+      if (prio === 'Very High') return 'p-very-high';
+      if (prio === 'High') return 'p-high';
+      if (prio === 'Medium') return 'p-med';
+      return 'p-low';
+    }
+
+    function renderGroup(key, listId) {
+      const container = document.getElementById(listId);
+      container.innerHTML = '';
+
+      SYLLABUS[key].forEach(unit => {
+        const isDone = !!completed[unit.id];
+        const row = document.createElement('div');
+        row.className = 'unit-row' + (isDone ? ' done' : '');
+
+        row.innerHTML = `
+          <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleUnit('${unit.id}', this)">
+          <div class="unit-name"><span class="unit-num">Unit ${unit.num}.</span>${unit.name}</div>
+          <div class="badge-wt">${unit.wt}</div>
+          <div class="badge-qs">${unit.qs}</div>
+          <div class="priority ${priorityClass(unit.prio)}">${unit.prio}</div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function toggleUnit(id, cb) {
+      completed[id] = cb.checked;
+      localStorage.setItem('jeeSyllabusDone', JSON.stringify(completed));
+      cb.closest('.unit-row').classList.toggle('done', cb.checked);
+    }
+
+    function togglePanel(panelId, btnEl, parentPanelId) {
+      const panel = document.getElementById(panelId);
+      const isOpen = btnEl.classList.toggle('open');
+
+      if (isOpen) {
+        panel.style.maxHeight = panel.scrollHeight + 'px';
+      } else {
+        panel.style.maxHeight = '0px';
+      }
+
+      if (parentPanelId) {
+        const parent = document.getElementById(parentPanelId);
+        setTimeout(() => {
+          parent.style.maxHeight = (parent.scrollHeight + panel.scrollHeight) + 'px';
+        }, 20);
+      }
+    }
+
+    renderGroup('physics', 'list-physics');
+    renderGroup('physical', 'list-physical');
+    renderGroup('inorganic', 'list-inorganic');
+    renderGroup('organic', 'list-organic');
+    renderGroup('maths', 'list-maths');
+  </script>
+</body>
+</html>

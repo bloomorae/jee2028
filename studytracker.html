@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Tracker</title>
+
+<style>
+:root {
+  --bg:#F4F1E8;
+  --white:#FFFFFF;
+  --beige:#E9E2D2;
+  --sage:#C9D8C0;
+  --brown:#A58B70;
+  --navy:#57503D;
+  --muted:#81775E;
+  --peach:#F3DDD0;
+  --red:#F6D9D2;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:var(--bg);
+  color:var(--navy);
+  font-family:"Segoe UI",Arial,sans-serif;
+  padding:28px 16px;
+  min-height:100vh;
+}
+
+.container{max-width:950px;margin:auto}
+
+header{text-align:center;margin:15px 0 35px}
+header h1{font-size:clamp(30px,5vw,42px);font-weight:800}
+header p{color:var(--muted);margin-top:9px}
+
+.card{
+  background:var(--white);
+  border-radius:22px;
+  padding:25px;
+  box-shadow:0 8px 25px rgba(87,80,61,.06);
+  margin-bottom:22px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-bottom:22px;
+}
+
+.stat{
+  background:#FAF8F3;
+  padding:20px 10px;
+  border-radius:17px;
+  text-align:center;
+}
+
+.stat .emoji{font-size:25px;margin-bottom:8px}
+.stat h2{font-size:29px;margin-bottom:5px}
+.stat p{font-size:12px;color:var(--muted)}
+
+.today-card{text-align:center;padding:28px 20px}
+.today-card h2{font-size:23px;margin-bottom:9px}
+.today-card p{color:var(--muted);font-size:14px;margin-bottom:20px}
+
+button{
+  border:none;
+  cursor:pointer;
+  font-family:inherit;
+  font-weight:700;
+  transition:.2s;
+}
+
+button:hover{filter:brightness(.97)}
+
+.study-btn{
+  background:var(--sage);
+  color:#40563C;
+  padding:15px 22px;
+  border-radius:13px;
+  font-size:16px;
+  width:100%;
+  max-width:300px;
+}
+
+.study-btn.completed{background:#E6EFE1;color:#55734E}
+
+.section-title{font-size:20px;margin-bottom:18px}
+
+.calendar-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.calendar-top h2{font-size:19px}
+
+.month-buttons{display:flex;gap:8px}
+
+.month-buttons button{
+  background:var(--beige);
+  color:var(--navy);
+  padding:9px 14px;
+  border-radius:9px;
+  font-size:17px;
+}
+
+.weekdays,.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+}
+
+.weekdays div{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  padding-bottom:8px;
+}
+
+.day{
+  min-height:64px;
+  border-radius:12px;
+  background:#F8F6F0;
+  padding:7px 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  cursor:pointer;
+  border:2px solid transparent;
+  font-size:14px;
+}
+
+.day:hover{border-color:var(--brown)}
+.day.studied{background:var(--sage);color:#40563C;font-weight:800}
+.day.selected{border-color:var(--brown)}
+.day.today .day-number{font-weight:900}
+.day.future{opacity:.7}
+.day.empty{background:transparent;cursor:default}
+
+.day-indicators{
+  display:flex;
+  gap:3px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.indicator{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+}
+
+.legend{
+  display:flex;
+  gap:15px;
+  margin-top:17px;
+  flex-wrap:wrap;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{height:10px;width:10px;border-radius:4px;display:inline-block}
+
+.selected-date{
+  background:#FAF8F3;
+  padding:17px;
+  border-radius:15px;
+  margin-top:20px;
+}
+
+.selected-date h3{font-size:17px;margin-bottom:5px}
+.selected-date p{color:var(--muted);font-size:13px}
+
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+  margin-top:15px;
+}
+
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+
+label{font-size:13px;font-weight:700}
+
+input,select,textarea{
+  width:100%;
+  padding:13px;
+  border:1.5px solid #E6E0D4;
+  background:#FAF9F5;
+  color:var(--navy);
+  border-radius:11px;
+  outline:none;
+  font-family:inherit;
+  font-size:14px;
+}
+
+input:focus,select:focus,textarea:focus{border-color:var(--brown)}
+textarea{resize:vertical;min-height:85px}
+
+.primary-btn{
+  background:var(--sage);
+  color:#40563C;
+  padding:13px 18px;
+  border-radius:11px;
+  font-size:14px;
+  width:100%;
+  margin-top:14px;
+}
+
+.secondary-btn{
+  background:var(--beige);
+  color:var(--navy);
+  padding:10px 13px;
+  border-radius:9px;
+  font-size:12px;
+}
+
+.danger-btn{
+  background:var(--red);
+  color:#8C5145;
+  padding:10px 13px;
+  border-radius:9px;
+  font-size:12px;
+}
+
+.plan-list{display:flex;flex-direction:column;gap:12px;margin-top:15px}
+
+.plan{
+  background:#FAF8F3;
+  border-radius:14px;
+  padding:16px;
+  border-left:4px solid var(--brown);
+}
+
+.plan.completed{opacity:.65;border-left-color:#8FAE83}
+.plan-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.plan h3{font-size:15px;overflow-wrap:anywhere}
+.plan-date{font-size:12px;color:var(--muted);margin-top:5px}
+.plan-notes{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.plan-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.plan-actions button{font-size:11px;padding:8px 10px}
+.plan-tag{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;background:var(--beige);margin-top:8px}
+.plan-tag.important{background:var(--peach)}
+.plan-tag.subject{background:#E7EFE2}
+
+.empty-message{color:var(--muted);font-size:13px;padding:15px 0;line-height:1.5}
+
+.milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.milestone{background:#FAF8F3;padding:18px 8px;text-align:center;border-radius:15px}
+.milestone .emoji{font-size:26px;margin-bottom:8px}
+.milestone h3{font-size:14px}
+.milestone p{font-size:11px;color:var(--muted);margin-top:5px}
+.milestone.unlocked{background:#EAF2E5}
+
+.progress-section{margin-top:22px}
+.progress-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:9px;color:var(--muted)}
+.progress-bar{height:11px;background:var(--beige);border-radius:20px;overflow:hidden}
+.progress-fill{height:100%;width:0;background:var(--sage);border-radius:20px;transition:width .3s}
+
+.message{text-align:center;padding:16px;color:var(--muted);font-size:13px;line-height:1.6}
+footer{text-align:center;font-size:12px;color:var(--muted);margin:20px 0 10px}
+
+@media(max-width:600px){
+  body{padding:20px 11px}
+  .stats{gap:8px}
+  .stat{padding:16px 5px}
+  .stat h2{font-size:23px}
+  .stat p{font-size:10px}
+  .card{padding:18px}
+  .weekdays,.calendar{gap:4px}
+  .day{min-height:49px;font-size:12px;border-radius:8px;padding:5px 2px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .milestones{gap:7px}
+  .milestone h3{font-size:12px}
+  .calendar-top h2{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>Study Tracker 📚</h1>
+  <p>Small steps every day make big progress.</p>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <div class="emoji">🔥</div>
+    <h2 id="streak">0</h2>
+    <p>Current Streak</p>
+  </div>
+  <div class="stat">
+    <div class="emoji">📖</div>
+    <h2 id="totalDays">0</h2>
+    <p>Total Study Days</p>
+  </div>
+  <div class="stat">
+    <div class="emoji">🏆</div>
+    <h2 id="bestStreak">0</h2>
+    <p>Best Streak</p>
+  </div>
+</div>
+
+<div class="card today-card">
+  <h2 id="todayHeading">Have you studied today?</h2>
+  <p id="todayDate"></p>
+  <button class="study-btn" id="studyButton" onclick="toggleToday()">
+    ✓ Mark Today as Studied
+  </button>
+</div>
+
+<!-- CALENDAR -->
+
+<div class="card">
+  <div class="calendar-top">
+    <h2>📅 Study Calendar</h2>
+    <div class="month-buttons">
+      <button onclick="changeMonth(-1)">‹</button>
+      <button onclick="changeMonth(1)">›</button>
+    </div>
+  </div>
+
+  <h3 id="monthTitle" style="font-size:16px;margin-bottom:16px"></h3>
+
+  <div class="weekdays">
+    <div>Sun</div><div>Mon</div><div>Tue</div>
+    <div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#C9D8C0"></i> Studied</span>
+    <span><i class="dot" style="background:#A58B70"></i> Selected</span>
+    <span><i class="dot" style="background:#F3DDD0"></i> Important event</span>
+  </div>
+
+  <div class="selected-date">
+    <h3 id="selectedHeading">Select a date</h3>
+    <p id="selectedSubheading">Choose any date on the calendar to add plans or notes.</p>
+  </div>
+</div>
+
+<!-- ADD PLAN -->
+
+<div class="card" id="planner">
+  <h2 class="section-title">✏️ Add Study Plan</h2>
+  <p style="font-size:13px;color:var(--muted);line-height:1.5">
+    Select a date on the calendar, then add what you want to study or remember.
+  </p>
+
+  <form id="planForm">
+    <div class="form-grid">
+
+      <div class="field full">
+        <label for="planTitle">Title</label>
+        <input id="planTitle" maxlength="80" required placeholder="Example: Revise Rotational Motion">
+      </div>
+
+      <div class="field">
+        <label for="planDate">Date</label>
+        <input id="planDate" type="date" required>
+      </div>
+
+      <div class="field">
+        <label for="planType">Type</label>
+        <select id="planType">
+          <option value="Study Plan">Study Plan</option>
+          <option value="Important Date">Important Date</option>
+          <option value="Mock Test">Mock Test</option>
+          <option value="Deadline">Deadline</option>
+          <option value="Revision">Revision</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="planSubject">Subject</label>
+        <select id="planSubject">
+          <option value="General">General</option>
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="Mathematics">Mathematics</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="planTime">Time (optional)</label>
+        <input id="planTime" type="time">
+      </div>
+
+      <div class="field full">
+        <label for="planNotes">Notes / Details</label>
+        <textarea id="planNotes" maxlength="1000" placeholder="Write your chapter, goals, reminders or anything important..."></textarea>
+      </div>
+    </div>
+
+    <button class="primary-btn" id="savePlanButton" type="submit">+ Save Plan</button>
+    <button class="secondary-btn" id="cancelEdit" type="button" onclick="resetForm()" style="display:none;margin-top:10px;width:100%">Cancel Editing</button>
+  </form>
+</div>
+
+<!-- UPCOMING PLANS -->
+
+<div class="card">
+  <h2 class="section-title">📌 Upcoming Plans</h2>
+  <div id="upcomingPlans" class="plan-list"></div>
+</div>
+
+<!-- SELECTED DATE PLANS -->
+
+<div class="card">
+  <h2 class="section-title">📝 Plans for Selected Date</h2>
+  <div id="selectedPlans" class="plan-list">
+    <p class="empty-message">Select a date to see its plans.</p>
+  </div>
+</div>
+
+<!-- MILESTONES -->
+
+<div class="card">
+  <h2 class="section-title">🏅 Study Milestones</h2>
+
+  <div class="milestones">
+    <div class="milestone" id="milestone7">
+      <div class="emoji">🌱</div>
+      <h3>7 Days</h3>
+      <p>First milestone</p>
+    </div>
+    <div class="milestone" id="milestone14">
+      <div class="emoji">🌿</div>
+      <h3>14 Days</h3>
+      <p>Building habits</p>
+    </div>
+    <div class="milestone" id="milestone30">
+      <div class="emoji">🏆</div>
+      <h3>30 Days</h3>
+      <p>Consistency champion</p>
+    </div>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>Next milestone</span>
+      <span id="progressText">0 / 7 days</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="message" id="motivation">
+  Every study day counts. Keep going! 🤎
+</div>
+
+<footer>Your progress and plans are saved automatically on this device.</footer>
+</div>
+
+<script>
+
+// DATA AND STORAGE
+
+const STORAGE_KEY = "jeeStudyTracker_calendar_v2";
+
+function validDateKey(key) {
+  if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+  const [y,m,d] = key.split("-").map(Number);
+  const date = new Date(y,m-1,d);
+  return date.getFullYear()===y && date.getMonth()===m-1 && date.getDate()===d;
+}
+
+function loadSavedData() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.dates) && Array.isArray(saved.plans)) {
+      return {
+        dates: [...new Set(saved.dates.filter(validDateKey))].sort(),
+        plans: saved.plans.filter(p =>
+          p && typeof p.id === "string" &&
+          typeof p.title === "string" &&
+          validDateKey(p.date)
+        )
+      };
+    }
+  } catch(e) {
+    console.warn("Could not load saved data",e);
+  }
+
+  return {dates:[],plans:[]};
+}
+
+const savedData = loadSavedData();
+let studiedDates = savedData.dates;
+let plans = savedData.plans;
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      dates:studiedDates,
+      plans:plans
+    }));
+  } catch(e) {
+    alert("Could not save your data. Check your browser storage settings.");
+  }
+}
+
+// DATE HELPERS
+
+function dateKey(date) {
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function todayKey() {
+  return dateKey(new Date());
+}
+
+function addDays(date,amount) {
+  const copy=new Date(date);
+  copy.setDate(copy.getDate()+amount);
+  return copy;
+}
+
+function dateFromKey(key) {
+  const [y,m,d]=key.split("-").map(Number);
+  return new Date(y,m-1,d);
+}
+
+function prettyDate(key) {
+  return dateFromKey(key).toLocaleDateString("en-IN",{
+    day:"numeric",month:"long",year:"numeric"
+  });
+}
+
+// STUDY STREAK
+
+function calculateStreak() {
+  const today=todayKey();
+  let check=studiedDates.includes(today)
+    ? new Date()
+    : addDays(new Date(),-1);
+
+  let count=0;
+  while(studiedDates.includes(dateKey(check))) {
+    count++;
+    check=addDays(check,-1);
+  }
+  return count;
+}
+
+function calculateBestStreak() {
+  let best=0,current=0,previous=null;
+
+  studiedDates.forEach(key=>{
+    const date=dateFromKey(key);
+    if(previous && dateKey(addDays(previous,1))===key) {
+      current++;
+    } else {
+      current=1;
+    }
+    best=Math.max(best,current);
+    previous=date;
+  });
+
+  return best;
+}
+
+function toggleToday() {
+  const today=todayKey();
+
+  if(studiedDates.includes(today)) {
+    studiedDates=studiedDates.filter(d=>d!==today);
+  } else {
+    studiedDates.push(today);
+    studiedDates.sort();
+  }
+
+  saveData();
+  updateDashboard();
+}
+
+// CALENDAR
+
+let displayedMonth=new Date();
+displayedMonth.setDate(1);
+
+let selectedDate=todayKey();
+
+function changeMonth(direction) {
+  displayedMonth.setMonth(displayedMonth.getMonth()+direction);
+  renderCalendar();
+}
+
+function selectDate(key) {
+  selectedDate=key;
+  document.getElementById("planDate").value=key;
+
+  document.getElementById("selectedHeading").textContent=
+    prettyDate(key);
+
+  document.getElementById("selectedSubheading").textContent=
+    key===todayKey()?"Today's plans and notes":
+    "Plans and notes for this date";
+
+  renderCalendar();
+  renderPlans();
+}
+
+function renderCalendar() {
+  const year=displayedMonth.getFullYear();
+  const month=displayedMonth.getMonth();
+
+  document.getElementById("monthTitle").textContent=
+    displayedMonth.toLocaleDateString("en-IN",{
+      month:"long",year:"numeric"
+    });
+
+  const calendar=document.getElementById("calendar");
+  calendar.innerHTML="";
+
+  const firstDay=new Date(year,month,1).getDay();
+  const totalDays=new Date(year,month+1,0).getDate();
+  const today=todayKey();
+
+  for(let i=0;i<firstDay;i++) {
+    const empty=document.createElement("div");
+    empty.className="day empty";
+    calendar.appendChild(empty);
+  }
+
+  for(let day=1;day<=totalDays;day++) {
+    const date=new Date(year,month,day);
+    const key=dateKey(date);
+
+    const cell=document.createElement("button");
+    cell.type="button";
+    cell.className="day";
+
+    const number=document.createElement("span");
+    number.className="day-number";
+    number.textContent=day;
+    cell.appendChild(number);
+
+    const indicators=document.createElement("span");
+    indicators.className="day-indicators";
+
+    if(studiedDates.includes(key)) {
+      cell.classList.add("studied");
+      addIndicator(indicators,"#52734C");
+    }
+
+    if(plans.some(p=>p.date===key)) {
+      const important=plans.some(p=>
+        p.date===key && ["Important Date","Mock Test","Deadline"].includes(p.type)
+      );
+      addIndicator(indicators,important?"#D89B7F":"#A58B70");
+    }
+
+    cell.appendChild(indicators);
+
+    if(key===today) cell.classList.add("today");
+    if(key===selectedDate) cell.classList.add("selected");
+
+    cell.title=prettyDate(key);
+    cell.onclick=()=>selectDate(key);
+
+    calendar.appendChild(cell);
+  }
+}
+
+function addIndicator(container,color) {
+  const dot=document.createElement("i");
+  dot.className="indicator";
+  dot.style.background=color;
+  container.appendChild(dot);
+}
+
+// PLAN FORM
+
+const planForm=document.getElementById("planForm");
+let editingId=null;
+
+planForm.addEventListener("submit",function(event) {
+  event.preventDefault();
+
+  const title=document.getElementById("planTitle").value.trim();
+  const date=document.getElementById("planDate").value;
+
+  if(!title || !validDateKey(date)) {
+    alert("Please enter a title and a valid date.");
+    return;
+  }
+
+  const plan={
+    id:editingId || (crypto.randomUUID ? crypto.randomUUID() :
+      String(Date.now())+Math.random().toString(16).slice(2)),
+    title:title,
+    date:date,
+    type:document.getElementById("planType").value,
+    subject:document.getElementById("planSubject").value,
+    time:document.getElementById("planTime").value,
+    notes:document.getElementById("planNotes").value.trim(),
+    completed:editingId
+      ? plans.find(p=>p.id===editingId)?.completed || false
+      : false
+  };
+
+  if(editingId) {
+    plans=plans.map(p=>p.id===editingId?plan:p);
+  } else {
+    plans.push(plan);
+  }
+
+  selectedDate=date;
+  displayedMonth=new Date(dateFromKey(date).getFullYear(),
+    dateFromKey(date).getMonth(),1);
+
+  saveData();
+  resetForm();
+  updateDashboard();
+  selectDate(date);
+});
+
+function resetForm() {
+  planForm.reset();
+  editingId=null;
+  document.getElementById("savePlanButton").textContent="+ Save Plan";
+  document.getElementById("cancelEdit").style.display="none";
+  document.getElementById("planDate").value=selectedDate;
+}
+
+function editPlan(id) {
+  const p=plans.find(x=>x.id===id);
+  if(!p)return;
+
+  editingId=id;
+  document.getElementById("planTitle").value=p.title;
+  document.getElementById("planDate").value=p.date;
+  document.getElementById("planType").value=p.type;
+  document.getElementById("planSubject").value=p.subject;
+  document.getElementById("planTime").value=p.time || "";
+  document.getElementById("planNotes").value=p.notes || "";
+
+  document.getElementById("savePlanButton").textContent="Save Changes";
+  document.getElementById("cancelEdit").style.display="block";
+
+  selectDate(p.date);
+  document.getElementById("planner").scrollIntoView({
+    behavior:"smooth",block:"start"
+  });
+}
+
+function deletePlan(id) {
+  if(!confirm("Delete this plan?"))return;
+
+  plans=plans.filter(p=>p.id!==id);
+  if(editingId===id)resetForm();
+
+  saveData();
+  updateDashboard();
+}
+
+function togglePlan(id) {
+  plans=plans.map(p=>
+    p.id===id?{...p,completed:!p.completed}:p
+  );
+
+  // Completing a plan does not automatically mark the day studied.
+  saveData();
+  updateDashboard();
+}
+
+// DISPLAY PLANS SAFELY
+
+function createPlanElement(p) {
+  const item=document.createElement("div");
+  item.className="plan"+(p.completed?" completed":"");
+
+  const top=document.createElement("div");
+  top.className="plan-top";
+
+  const title=document.createElement("h3");
+  title.textContent=(p.completed?"✓ ":"")+p.title;
+
+  const tag=document.createElement("span");
+  tag.className="plan-tag "+(
+    ["Important Date","Mock Test","Deadline"].includes(p.type)
+    ?"important":"subject"
+  );
+  tag.textContent=p.type;
+
+  top.append(title,tag);
+  item.appendChild(top);
+
+  const date=document.createElement("div");
+  date.className="plan-date";
+  date.textContent=prettyDate(p.date)+(p.time?" · "+p.time:"");
+  item.appendChild(date);
+
+  const subject=document.createElement("span");
+  subject.className="plan-tag subject";
+  subject.textContent=p.subject;
+  item.appendChild(subject);
+
+  if(p.notes) {
+    const notes=document.createElement("p");
+    notes.className="plan-notes";
+    notes.textContent=p.notes;
+    item.appendChild(notes);
+  }
+
+  const actions=document.createElement("div");
+  actions.className="plan-actions";
+
+  const complete=document.createElement("button");
+  complete.className="secondary-btn";
+  complete.textContent=p.completed?"Undo completion":"✓ Complete";
+  complete.onclick=()=>togglePlan(p.id);
+
+  const edit=document.createElement("button");
+  edit.className="secondary-btn";
+  edit.textContent="Edit";
+  edit.onclick=()=>editPlan(p.id);
+
+  const remove=document.createElement("button");
+  remove.className="danger-btn";
+  remove.textContent="Delete";
+  remove.onclick=()=>deletePlan(p.id);
+
+  actions.append(complete,edit,remove);
+  item.appendChild(actions);
+
+  return item;
+}
+
+function renderPlans() {
+  const selectedContainer=document.getElementById("selectedPlans");
+  selectedContainer.innerHTML="";
+
+  const selected=plans
+    .filter(p=>p.date===selectedDate)
+    .sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+
+  if(selected.length===0) {
+    const empty=document.createElement("p");
+    empty.className="empty-message";
+    empty.textContent="No plans for this date yet. Add one above!";
+    selectedContainer.appendChild(empty);
+  } else {
+    selected.forEach(p=>selectedContainer.appendChild(createPlanElement(p)));
+  }
+
+  const upcomingContainer=document.getElementById("upcomingPlans");
+  upcomingContainer.innerHTML="";
+
+  const upcoming=plans
+    .filter(p=>p.date>=todayKey() && !p.completed)
+    .sort((a,b)=>a.date.localeCompare(b.date)||
+      (a.time||"").localeCompare(b.time||""))
+    .slice(0,8);
+
+  if(upcoming.length===0) {
+    const empty=document.createElement("p");
+    empty.className="empty-message";
+    empty.textContent="No upcoming plans. Add a study plan to get started! 🤎";
+    upcomingContainer.appendChild(empty);
+  } else {
+    upcoming.forEach(p=>upcomingContainer.appendChild(createPlanElement(p)));
+  }
+}
+
+// DASHBOARD
+
+function updateDashboard() {
+  const streak=calculateStreak();
+  const best=calculateBestStreak();
+  const today=todayKey();
+
+  document.getElementById("streak").textContent=streak;
+  document.getElementById("totalDays").textContent=studiedDates.length;
+  document.getElementById("bestStreak").textContent=best;
+
+  document.getElementById("todayDate").textContent=
+    new Date().toLocaleDateString("en-IN",{
+      weekday:"long",day:"numeric",month:"long",year:"numeric"
+    });
+
+  const done=studiedDates.includes(today);
+  const button=document.getElementById("studyButton");
+
+  button.textContent=done?"✓ Studied Today!":"✓ Mark Today as Studied";
+  button.classList.toggle("completed",done);
+
+  document.getElementById("todayHeading").textContent=
+    done?"Great work today! 🎉":"Have you studied today?";
+
+  document.getElementById("milestone7").classList.toggle("unlocked",best>=7);
+  document.getElementById("milestone14").classList.toggle("unlocked",best>=14);
+  document.getElementById("milestone30").classList.toggle("unlocked",best>=30);
+
+  let target=streak<7?7:streak<14?14:30;
+  let progress=Math.min(streak/target*100,100);
+
+  document.getElementById("progressFill").style.width=progress+"%";
+  document.getElementById("progressText").textContent=
+    `${Math.min(streak,target)} / ${target} days`;
+
+  let message="Every study day counts. Keep going! 🤎";
+
+  if(streak>=30)message="30+ days of consistency! Amazing dedication! 🏆";
+  else if(streak>=14)message="Two weeks of consistency! Keep growing! 🌿";
+  else if(streak>=7)message="One whole week! You're doing great! 🌱";
+  else if(streak>=3)message="You're on a roll! Keep it up! 🔥";
+  else if(streak===1)message="Your streak has started. See you tomorrow! 🤎";
+
+  document.getElementById("motivation").textContent=message;
+
+  renderCalendar();
+  renderPlans();
+}
+
+// START
+
+document.getElementById("todayDate").textContent="";
+document.getElementById("planDate").value=todayKey();
+selectDate(todayKey());
+updateDashboard();
+
+</script>
+</body>
+</html>
+

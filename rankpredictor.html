@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE Rank Predictor</title>
+<style>
+:root{
+  --bg:#EAF4FF;
+  --white:#FFFFFF;
+  --blue:#C9E3FF;
+  --lav:#DDD6FE;
+  --navy:#263B59;
+  --mint:#BDEBD9;
+  --muted:#718096;
+  --shadow:0 8px 28px rgba(54,83,125,.09);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,"Segoe UI",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--navy);
+}
+button,input{font:inherit}
+header{
+  padding:45px 20px 32px;
+  text-align:center;
+}
+.logo{
+  display:inline-block;
+  padding:7px 15px;
+  background:var(--lav);
+  border-radius:30px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+header h1{
+  font-size:clamp(30px,5vw,45px);
+  margin:17px 0 8px;
+  letter-spacing:-1.5px;
+}
+header p{color:var(--muted);margin:0;font-size:14px}
+.container{max-width:1000px;margin:auto;padding:20px 22px 70px}
+.section-title{font-size:21px;margin:20px 0 22px}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:25px;
+}
+.card{
+  background:var(--white);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:24px;
+  padding:28px;
+  box-shadow:var(--shadow);
+  transition:.22s;
+}
+.tool-card{
+  cursor:pointer;
+  min-height:290px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.tool-card:hover{transform:translateY(-5px)}
+.number{
+  width:55px;
+  height:55px;
+  border-radius:17px;
+  display:grid;
+  place-items:center;
+  background:var(--blue);
+  font-size:20px;
+  font-weight:800;
+  margin-bottom:25px;
+}
+.tool-card:nth-child(2) .number{background:var(--lav)}
+.tool-card h3{font-size:22px;margin:0 0 12px}
+.tool-card p{
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.8;
+  margin:0;
+}
+.screen{display:none;animation:appear .25s ease}
+.screen.active{display:block}
+@keyframes appear{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:none}
+}
+.back{
+  border:0;
+  background:transparent;
+  color:var(--navy);
+  cursor:pointer;
+  font-weight:700;
+  padding:10px 0;
+  margin-bottom:15px;
+}
+.panel{max-width:650px;margin:auto}
+.panel h2{font-size:26px;margin:5px 0 8px}
+.description{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin-bottom:23px;
+}
+.field{margin:20px 0}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:9px;
+}
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #DCE7F3;
+  border-radius:13px;
+  background:#FAFCFF;
+  color:var(--navy);
+  outline:none;
+}
+input:focus{
+  border-color:#8DB9EA;
+  box-shadow:0 0 0 3px #C9E3FF66;
+}
+.primary{
+  width:100%;
+  border:0;
+  border-radius:14px;
+  padding:15px;
+  background:var(--blue);
+  color:var(--navy);
+  font-weight:800;
+  cursor:pointer;
+  margin-top:12px;
+  transition:.2s;
+}
+.primary:hover{filter:brightness(.97);transform:translateY(-1px)}
+.result{
+  display:none;
+  margin-top:22px;
+  padding:21px;
+  border-radius:17px;
+  background:#F1F8FF;
+  border:1px solid #DCEBFA;
+  line-height:1.7;
+}
+.result.show{display:block}
+.result h3{margin:0 0 9px;font-size:17px}
+.big{font-size:34px;font-weight:850;margin:9px 0}
+.small{font-size:12px;color:var(--muted);line-height:1.7}
+.notice{
+  padding:13px 15px;
+  background:#F4F0FF;
+  border-radius:13px;
+  font-size:12px;
+  line-height:1.7;
+  margin-top:16px;
+}
+.warning{background:#FFF7E9}
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  padding:20px;
+}
+@media(max-width:650px){
+  .cards{grid-template-columns:1fr;gap:17px}
+  .tool-card{min-height:210px}
+  .number{margin-bottom:19px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">YOUR JEE PREPARATION SPACE</div>
+  <h1>JEE RANK PREDICTOR</h1>
+  <p>Understand your performance. Explore your possibilities.</p>
+</header>
+
+<main class="container">
+
+<section id="home" class="screen active">
+  <h2 class="section-title">Choose your calculator</h2>
+
+  <div class="cards">
+
+    <div class="card tool-card" onclick="openTool('crl')">
+      <div class="number">01</div>
+      <h3>Percentile → CRL</h3>
+      <p>
+        Enter your JEE Main percentile and estimate
+        your Common Rank List position.
+      </p>
+    </div>
+
+    <div class="card tool-card" onclick="openTool('advanced')">
+      <div class="number">02</div>
+      <h3>Advanced Marks → Rank</h3>
+      <p>
+        Enter your JEE Advanced marks and estimate
+        your All India rank.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="notice">
+    Predictions are estimates based on historical information.
+    Actual results depend on the examination and official ranking process.
+  </div>
+</section>
+
+<!-- PERCENTILE TO CRL -->
+
+<section id="crl" class="screen">
+  <button class="back" onclick="goHome()">← Back to calculators</button>
+
+  <div class="card panel">
+    <h2>Percentile → CRL</h2>
+    <p class="description">
+      Estimate your approximate Common Rank List position.
+    </p>
+
+    <div class="field">
+      <label>JEE Main percentile</label>
+      <input
+        id="percentile"
+        type="number"
+        min="0"
+        max="100"
+        step="0.0000001"
+        placeholder="Example: 98.5"
+      >
+    </div>
+
+    <button class="primary" onclick="predictCRL()">
+      Calculate CRL
+    </button>
+
+    <div id="crlResult" class="result"></div>
+
+    <div class="notice">
+      Uses the embedded 2025 unique appeared-candidate count.
+      Actual official rank may differ because of ties and ranking rules.
+    </div>
+  </div>
+</section>
+
+<!-- ADVANCED MARKS TO RANK -->
+
+<section id="advanced" class="screen">
+  <button class="back" onclick="goHome()">← Back to calculators</button>
+
+  <div class="card panel">
+    <h2>Advanced Marks → Rank</h2>
+    <p class="description">
+      Estimate your CRL from your total JEE Advanced marks.
+    </p>
+
+    <div class="field">
+      <label>Total marks (out of 360)</label>
+      <input
+        id="advMarks"
+        type="number"
+        min="0"
+        max="360"
+        placeholder="Example: 180"
+      >
+    </div>
+
+    <button class="primary" onclick="predictAdvanced()">
+      Calculate rank
+    </button>
+
+    <div id="advResult" class="result"></div>
+
+    <div class="notice">
+      Uses historical 2025 CRL marks-versus-rank reference points.
+      Interpolated ranks are estimates, not exact official ranks.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  Made for your JEE preparation · Offline single-file edition
+</footer>
+
+<script>
+
+// NAVIGATION
+
+function openTool(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goHome(){
+  openTool('home');
+}
+
+function showResult(id,html,kind=''){
+  const el=document.getElementById(id);
+  el.innerHTML=html;
+  el.className='result show '+kind;
+}
+
+function validNumber(value,min,max){
+  return value!=='' &&
+    Number.isFinite(Number(value)) &&
+    Number(value)>=min &&
+    Number(value)<=max;
+}
+
+function formatNumber(n){
+  return Math.round(n).toLocaleString('en-IN');
+}
+
+// PERCENTILE TO CRL
+
+const appeared2025=1475103;
+
+function predictCRL(){
+  const value=document.getElementById('percentile').value;
+
+  if(!validNumber(value,0,100)){
+    showResult(
+      'crlResult',
+      '<h3>Check your percentile</h3>Enter a value from 0 to 100.',
+      'warning'
+    );
+    return;
+  }
+
+  const rank=Math.max(
+    1,
+    Math.ceil((100-Number(value))/100*appeared2025)+1
+  );
+
+  showResult(
+    'crlResult',
+    '<h3>Estimated CRL</h3>'+
+    '<div class="big">AIR '+formatNumber(rank)+'</div>'+
+    '<div class="small">Based on 2025 unique appeared candidates: '+
+    formatNumber(appeared2025)+
+    '. Actual official rank may differ.</div>'
+  );
+}
+
+// ADVANCED MARKS TO RANK
+// Historical 2025 CRL reference points.
+
+const advanced2025=[
+  [332,1],
+  [278,101],
+  [262,201],
+  [249,301],
+  [241,401],
+  [234,501],
+  [228,601],
+  [222,701],
+  [217,801],
+  [212,901],
+  [208,1001],
+  [205,1101],
+  [201,1201],
+  [199,1301],
+  [196,1401],
+  [193,1501],
+  [191,1601],
+  [188,1701],
+  [186,1801],
+  [184,1901],
+  [181,2001],
+  [179,2101],
+  [177,2201],
+  [176,2301],
+  [174,2401],
+  [172,2501],
+  [171,2601],
+  [170,2701],
+  [168,2801],
+  [167,2901],
+  [165,3001],
+  [160,3401],
+  [155,3901],
+  [150,4401],
+  [145,5001],
+  [138,6001],
+  [133,7001],
+  [128,8001],
+  [124,9001],
+  [120,10001],
+  [116,11001],
+  [113,12001],
+  [110,13001],
+  [107,14001],
+  [104,15001],
+  [102,16001],
+  [100,17001],
+  [98,18001],
+  [96,19001],
+  [94,20001],
+  [92,21001],
+  [90,22001],
+  [89,23001],
+  [87,24001],
+  [85,25001],
+  [84,26001],
+  [82,27001],
+  [81,28001],
+  [80,29001],
+  [78,30001]
+];
+
+function predictAdvanced(){
+  const value=document.getElementById('advMarks').value;
+
+  if(!validNumber(value,0,360)){
+    showResult(
+      'advResult',
+      '<h3>Check your marks</h3>Enter a value between 0 and 360.',
+      'warning'
+    );
+    return;
+  }
+
+  const marks=Number(value);
+  const points=advanced2025;
+
+  if(marks>points[0][0]){
+    showResult(
+      'advResult',
+      '<h3>Outside reference range</h3>'+
+      'Your marks are above the highest embedded reference point. '+
+      'An exact rank cannot be inferred from this table.',
+      'warning'
+    );
+    return;
+  }
+
+  if(marks<points[points.length-1][0]){
+    showResult(
+      'advResult',
+      '<h3>Outside reference range</h3>'+
+      'Your marks are below the lowest embedded reference point. '+
+      'No rank has been guessed.',
+      'warning'
+    );
+    return;
+  }
+
+  const exact=points.find(p=>p[0]===marks);
+
+  if(exact){
+    showResult(
+      'advResult',
+      '<h3>Historical reference rank</h3>'+
+      '<div class="big">'+formatNumber(exact[1])+'</div>'+
+      '<div class="small">Reference point from the embedded 2025 CRL table.</div>'
+    );
+    return;
+  }
+
+  let resultRank=null;
+
+  for(let i=0;i<points.length-1;i++){
+    const high=points[i];
+    const low=points[i+1];
+
+    if(marks<high[0] && marks>low[0]){
+      const fraction=(high[0]-marks)/(high[0]-low[0]);
+      resultRank=high[1]+fraction*(low[1]-high[1]);
+      break;
+    }
+  }
+
+  if(resultRank===null || !Number.isFinite(resultRank)){
+    showResult(
+      'advResult',
+      '<h3>Could not calculate</h3>'+
+      'The entered marks could not be matched to the reference table.',
+      'warning'
+    );
+    return;
+  }
+
+  showResult(
+    'advResult',
+    '<h3>Estimated CRL</h3>'+
+    '<div class="big">'+formatNumber(resultRank)+'</div>'+
+    '<div class="small">Interpolated between adjacent 2025 reference points. '+
+    'Actual rank depends on the full marks distribution, ties and ranking rules.</div>'
+  );
+}
+
+</script>
+</body>
+</html>
+

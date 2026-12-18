@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stopwatch - JEE 2028</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 60px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, serif;
+      color: #ffffff;
+      background: radial-gradient(circle at top, #1b1e26 0%, #0b0c10 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    .wrap {
+      width: 680px;
+      max-width: 96%;
+      text-align: center;
+    }
+
+    .top-link {
+      display: inline-block;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .top-link:hover {
+      text-decoration: underline;
+    }
+
+    .label {
+      font-size: 42px;
+      letter-spacing: 3px;
+      color: white;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      font-weight: bold;
+    }
+
+    .time-display {
+      font-size: 96px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      margin: 4px 0 22px;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.9);
+      color: grey;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    button {
+      background: rgba(16, 18, 24, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-family: Georgia, serif;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 11px 20px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+    }
+
+    .options-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #f3f4f6;
+      min-width: 92px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .pill-btn {
+      font-size: 12px;
+      font-weight: normal;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(14, 16, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+    }
+
+    .pill-btn.active {
+      background: #ffffff;
+      color: #111318;
+      font-weight: bold;
+    }
+
+    .records-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      text-align: left;
+    }
+
+    .record-col {
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      padding-top: 8px;
+    }
+
+    .col-heading {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .record-list {
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .record-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 15px;
+      background: rgba(10, 12, 18, 0.55);
+    }
+
+    .empty-note {
+      font-size: 13px;
+      color: #d1d5db;
+      opacity: 0.75;
+      padding: 6px 2px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (max-width: 580px) {
+      .time-display {
+        font-size: 52px;
+      }
+      .records-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="label">STOPWATCH</div>
+    <div class="time-display" id="display">00:00.0</div>
+
+    <div class="controls">
+      <button id="start-btn" onclick="toggleStart()">Start</button>
+      <button class="secondary" onclick="recordLap()">Lap</button>
+      <button class="secondary" onclick="recordSplit()">Split</button>
+      <button class="secondary" onclick="resetStopwatch()">Reset</button>
+    </div>
+
+    <div class="options-panel">
+      <div class="option-group" id="color-group">
+        <span class="group-title">Colors:</span>
+        <button class="pill-btn active" onclick="setBg('color', 'radial-gradient(circle at top, #1b1e26 0%, #0b0c10 100%)', this)">Midnight Dark</button>
+        <button class="pill-btn" onclick="setBg('color', 'linear-gradient(135deg, #132a24, #091310)', this)">Deep Forest</button>
+        <button class="pill-btn" onclick="setBg('color', 'linear-gradient(135deg, #2b1d16, #120b08)', this)">Warm Espresso</button>
+        <button class="pill-btn" onclick="setBg('color', 'linear-gradient(135deg, #1e293b, #0f172a)', this)">Twilight Slate</button>
+        <button class="pill-btn" onclick="setBg('color', 'linear-gradient(135deg, #3b3355, #1b1729)', this)">Plum Dusk</button>
+      </div>
+
+      <div class="option-group" id="image-group">
+        <span class="group-title">Pictures:</span>
+        <button class="pill-btn" onclick="setBg('image', 'library.jpg', this)">Library</button>
+        <button class="pill-btn" onclick="setBg('image', 'cloud.jpg', this)">Cloud</button>
+        <button class="pill-btn" onclick="setBg('image', 'rain.jpg', this)">Rain</button>
+        <button class="pill-btn" onclick="setBg('image', 'red.jpg', this)">Red</button>
+        <button class="pill-btn" onclick="setBg('image', 'heart.jpg', this)">Heart</button>
+        <button class="pill-btn" onclick="setBg('image', 'study.jpg', this)">Study</button>
+        <button class="pill-btn" onclick="setBg('image', 'cafe.jpg', this)">Cafe</button>
+      </div>
+
+      <div class="option-group" id="tune-group">
+        <span class="group-title">Study Tune:</span>
+        <button class="pill-btn active" onclick="setTune('off', this)">Off</button>
+        <button class="pill-btn" onclick="setTune('rain', this)">Soft Rain</button>
+        <button class="pill-btn" onclick="setTune('brown', this)">Brown Noise</button>
+        <button class="pill-btn" onclick="setTune('pad', this)">Calm Pad</button>
+      </div>
+    </div>
+
+    <div class="records-grid">
+      <div class="record-col">
+        <div class="col-heading">Laps (Single Lap Time)</div>
+        <div class="record-list" id="laps-list">
+          <div class="empty-note">No laps recorded yet</div>
+        </div>
+      </div>
+
+      <div class="record-col">
+        <div class="col-heading">Splits (Total Time)</div>
+        <div class="record-list" id="splits-list">
+          <div class="empty-note">No splits recorded yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let elapsedMs = 0;
+    let lastLapMs = 0;
+    let lastTick = null;
+    let running = false;
+    let rafId = null;
+    let lapCount = 0;
+    let splitCount = 0;
+
+    function formatTime(ms) {
+      const totalTenths = Math.floor(Math.max(0, ms) / 100);
+      const tenths = totalTenths % 10;
+      const totalSeconds = Math.floor(totalTenths / 10);
+      const seconds = totalSeconds % 60;
+      const minutes = Math.floor(totalSeconds / 60);
+
+      return (
+        String(minutes).padStart(2, '0') + ':' +
+        String(seconds).padStart(2, '0') + '.' +
+        tenths
+      );
+    }
+
+    function updateView() {
+      const formatted = formatTime(elapsedMs);
+      document.getElementById('display').textContent = formatted;
+      document.title = running ? `${formatted} - Stopwatch` : 'Stopwatch - JEE 2028';
+    }
+
+    function loop(now) {
+      if (!running) return;
+      if (lastTick !== null) {
+        elapsedMs += now - lastTick;
+      }
+      lastTick = now;
+      updateView();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function toggleStart() {
+      const btn = document.getElementById('start-btn');
+      if (!running) {
+        running = true;
+        lastTick = performance.now();
+        btn.textContent = 'Pause';
+        rafId = requestAnimationFrame(loop);
+      } else {
+        running = false;
+        lastTick = null;
+        btn.textContent = 'Resume';
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    }
+
+    function recordLap() {
+      if (elapsedMs <= 0) return;
+      const lapsEl = document.getElementById('laps-list');
+      if (lapCount === 0) lapsEl.innerHTML = '';
+      lapCount += 1;
+
+      const singleLapMs = elapsedMs - lastLapMs;
+      lastLapMs = elapsedMs;
+
+      const row = document.createElement('div');
+      row.className = 'record-item';
+      row.innerHTML = `<span>Lap ${lapCount}</span><span>${formatTime(singleLapMs)}</span>`;
+      lapsEl.prepend(row);
+    }
+
+    function recordSplit() {
+      if (elapsedMs <= 0) return;
+      const splitsEl = document.getElementById('splits-list');
+      if (splitCount === 0) splitsEl.innerHTML = '';
+      splitCount += 1;
+
+      const totalAtSplitMs = elapsedMs;
+
+      const row = document.createElement('div');
+      row.className = 'record-item';
+      row.innerHTML = `<span>Split ${splitCount}</span><span>${formatTime(totalAtSplitMs)}</span>`;
+      splitsEl.prepend(row);
+    }
+
+    function resetStopwatch() {
+      running = false;
+      lastTick = null;
+      elapsedMs = 0;
+      lastLapMs = 0;
+      lapCount = 0;
+      splitCount = 0;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById('start-btn').textContent = 'Start';
+      document.getElementById('laps-list').innerHTML = '<div class="empty-note">No laps recorded yet</div>';
+      document.getElementById('splits-list').innerHTML = '<div class="empty-note">No splits recorded yet</div>';
+      updateView();
+    }
+
+    function setBg(type, value, btnEl) {
+      localStorage.setItem('jeeStopwatchBg', JSON.stringify({ type, value }));
+
+      document.querySelectorAll('#color-group .pill-btn, #image-group .pill-btn').forEach(b => {
+        b.classList.remove('active');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        document.querySelectorAll('#color-group .pill-btn, #image-group .pill-btn').forEach(b => {
+          if (b.getAttribute('onclick')?.includes(value)) b.classList.add('active');
+        });
+      }
+
+      if (type === 'image') {
+        document.body.style.background = `url('${value}') center center / cover no-repeat fixed`;
+      } else {
+        document.body.style.background = value;
+      }
+    }
+
+    const savedBg = JSON.parse(localStorage.getItem('jeeStopwatchBg')) || {
+      type: 'color',
+      value: 'radial-gradient(circle at top, #1b1e26 0%, #0b0c10 100%)'
+    };
+    setBg(savedBg.type, savedBg.value, null);
+
+    let audioCtx = null;
+    let activeSources = [];
+    let activeNodes = [];
+
+    function stopTune() {
+      activeSources.forEach(src => {
+        try { src.stop(); } catch (e) {}
+      });
+      activeNodes.forEach(node => {
+        try { node.disconnect(); } catch (e) {}
+      });
+      activeSources = [];
+      activeNodes = [];
+    }
+
+    async function setTune(mode, btnEl) {
+      document.querySelectorAll('#tune-group .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+
+      stopTune();
+      if (mode === 'off') return;
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+
+      if (mode === 'rain' || mode === 'brown') {
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (mode === 'brown') {
+            data[i] = (lastOut + 0.06 * white) / 1.06;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          } else {
+            data[i] = white * 0.65;
+          }
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = mode === 'rain' ? 1800 : 650;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = mode === 'rain' ? 0.35 : 0.45;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+
+        activeSources.push(noise);
+        activeNodes.push(noise, filter, gain);
+      } else if (mode === 'pad') {
+        const freqs = [220.0, 277.18, 329.63];
+        freqs.forEach(f => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          gain.gain.value = 0.14;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+
+          activeSources.push(osc);
+          activeNodes.push(osc, gain);
+        });
+      }
+    }
+
+    updateView();
+  </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Focus Session - JEE 2028</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: orbitron;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    .glass-card {
+      padding: 42px 36px;
+      text-align: center;
+      width: 520px;
+      max-width: 94%;
+    }
+    .plan-badge {
+      display: inline-block;
+      background: rgba(15, 17, 22, 0.72);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 14px;
+      font-weight: bold;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .phase-title {
+      font-size: 34px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+      margin-bottom: 10px;
+    }
+    .phase-title.break-mode {
+      color: #9ef0e0;
+    }
+    .timer-display {
+      font-size: 300px;
+      font-weight: bold;
+      color: #ffffff;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.8);
+      margin: 10px 0 28px;
+      letter-spacing: 2px;
+
+    /* Center the timer */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .controls button {
+      background: rgba(18, 20, 26, 0.82);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: bold;
+      padding: 12px 22px;
+      border-radius: 15px;
+      cursor: pointer;
+    }
+    .controls button.secondary {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .change-link {
+      display: inline-block;
+      margin-top: 24px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .change-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glass-card">
+    <div class="plan-badge" id="plan-badge">25 / 5 Mode</div>
+    <div class="phase-title" id="phase-title">Focus Time</div>
+    <div class="timer-display" id="timer">25:00</div>
+
+    <div class="controls">
+      <button id="pause-btn" onclick="togglePause()">Pause</button>
+      <button class="secondary" onclick="resetCurrent()">Reset</button>
+      <button class="secondary" onclick="skipPhase()">Skip Phase</button>
+    </div>
+
+    <a href="pomodoro.html" class="change-link">← Change Timer or Background</a>
+  </div>
+
+  <script>
+    const saved = JSON.parse(localStorage.getItem('jeeActiveSession')) || {
+      focus: 25,
+      brk: 5,
+      bgType: 'color',
+      bgValue: 'linear-gradient(135deg, #d8e2dc, #ece4db)'
+    };
+
+    // Apply chosen background
+    if (saved.bgType === 'image') {
+      document.body.style.backgroundImage = `url('${saved.bgValue}')`;
+    } else {
+      document.body.style.background = saved.bgValue;
+    }
+
+    document.getElementById('plan-badge').textContent = `${saved.focus} / ${saved.brk} Session`;
+
+    let isFocus = true;
+    let timeLeft = saved.focus * 60;
+    let isPaused = false;
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    }
+
+    function updateDisplay() {
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      const formatted = String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      document.getElementById('timer').textContent = formatted;
+      document.title = `${formatted} (${isFocus ? 'Focus' : 'Break'}) - JEE 2028`;
+    }
+
+    function switchToBreak() {
+      isFocus = false;
+      timeLeft = saved.brk * 60;
+      const titleEl = document.getElementById('phase-title');
+      titleEl.textContent = `Break Time (${saved.brk} min)`;
+      titleEl.classList.add('break-mode');
+      playChime();
+      updateDisplay();
+    }
+
+    function switchToFocus() {
+      isFocus = true;
+      timeLeft = saved.focus * 60;
+      const titleEl = document.getElementById('phase-title');
+      titleEl.textContent = `Focus Time (${saved.focus} min)`;
+      titleEl.classList.remove('break-mode');
+      playChime();
+      updateDisplay();
+    }
+
+    // Start moving immediately when page opens
+    updateDisplay();
+    const interval = setInterval(() => {
+      if (isPaused) return;
+
+      if (timeLeft > 0) {
+        timeLeft--;
+        updateDisplay();
+      } else {
+        // Automatically transition from Focus -> Break, and Break -> Focus!
+        if (isFocus) {
+          switchToBreak();
+        } else {
+          switchToFocus();
+        }
+      }
+    }, 1000);
+
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('pause-btn').textContent = isPaused ? 'Resume' : 'Pause';
+    }
+
+    function resetCurrent() {
+      timeLeft = (isFocus ? saved.focus : saved.brk) * 60;
+      updateDisplay();
+    }
+
+    function skipPhase() {
+      if (isFocus) {
+        switchToBreak();
+      } else {
+        switchToFocus();
+      }
+    }
+  </script>
+
+</body>
+</html>
